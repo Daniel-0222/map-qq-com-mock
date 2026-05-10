@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}附近 - 腾讯地图{% endblock %}
+{% block body %}
+<div class="nearby-page">
+    <div class="nearby-header">
+        <div class="search-input-wrap">
+            <input type="text" id="nearbySearch" class="search-input" placeholder="搜索附近地点">
+        </div>
+        <a href="/" class="cancel-link">取消</a>
+    </div>
+
+    <div class="nearby-hint">在"我的位置"附近搜索</div>
+
+    <div class="nearby-categories">
+        <h3 class="nearby-section-title">热门推荐</h3>
+        <div class="nearby-grid">
+            <a href="/m/nearby/result/?category=美食" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#FF6B6B; border-color:#FF6B6B">🍜</div>
+                <span>美食</span>
+            </a>
+            <a href="/m/nearby/result/?category=酒店" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#FFB347; border-color:#FFB347">🏨</div>
+                <span>酒店</span>
+            </a>
+            <a href="/m/nearby/result/?category=景点" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#77DD77; border-color:#77DD77">🏛️</div>
+                <span>景点</span>
+            </a>
+            <a href="/m/nearby/result/?category=加油站" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#FF8C42; border-color:#FF8C42">⛽</div>
+                <span>加油站</span>
+            </a>
+            <a href="/m/nearby/result/?category=网吧" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#888; border-color:#888">@</div>
+                <span>网吧</span>
+            </a>
+            <a href="/m/nearby/result/?category=公交站" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#5B9BD5; border-color:#5B9BD5">🚏</div>
+                <span>公交站</span>
+            </a>
+            <a href="/m/nearby/result/?category=地铁站" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#333; border-color:#333">🚇</div>
+                <span>地铁站</span>
+            </a>
+            <a href="/m/nearby/result/?category=超市" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#9B59B6; border-color:#9B59B6">🛒</div>
+                <span>超市</span>
+            </a>
+            <a href="/m/nearby/result/?category=银行" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#F39C12; border-color:#F39C12">¥</div>
+                <span>银行</span>
+            </a>
+            <a href="/m/nearby/result/?category=药店" class="nearby-cat-item">
+                <div class="nearby-icon" style="color:#3498DB; border-color:#3498DB">💊</div>
+                <span>药店</span>
+            </a>
+        </div>
+
+        <h3 class="nearby-section-title">美食畅饮</h3>
+        <div class="nearby-subcats">
+            <a href="/m/nearby/result/?category=美食&subcategory=小吃快餐" class="subcat-link">小吃快餐</a>
+            <a href="/m/nearby/result/?category=美食&subcategory=火锅" class="subcat-link">火锅</a>
+            <a href="/m/nearby/result/?category=美食&subcategory=中餐" class="subcat-link">中餐</a>
+            <a href="/m/nearby/result/?category=美食&subcategory=蛋糕店" class="subcat-link">蛋糕店</a>
+            <a href="/m/nearby/result/?category=美食&subcategory=川菜" class="subcat-link">川菜</a>
+            <a href="/m/nearby/result/?category=美食&subcategory=自助" class="subcat-link">自助</a>
+        </div>
+
+        <h3 class="nearby-section-title">酒店住宿</h3>
+        <div class="nearby-subcats">
+            <a href="/m/nearby/result/?category=酒店&subcategory=快捷酒店" class="subcat-link">快捷酒店</a>
+            <a href="/m/nearby/result/?category=酒店&subcategory=星级酒店" class="subcat-link">星级酒店</a>
+            <a href="/m/nearby/result/?category=酒店&subcategory=青年旅舍" class="subcat-link">青年旅舍</a>
+            <a href="/m/nearby/result/?category=酒店&subcategory=公寓式酒店" class="subcat-link">公寓式酒店</a>
+        </div>
+
+        <h3 class="nearby-section-title">交通出行</h3>
+        <div class="nearby-subcats">
+            <a href="/m/nearby/result/?category=公交站" class="subcat-link">停车场</a>
+            <a href="/m/nearby/result/?category=公交站" class="subcat-link">汽车站</a>
+            <a href="/m/nearby/result/?category=公交站" class="subcat-link">火车票代售</a>
+        </div>
+
+        <h3 class="nearby-section-title">景点购物</h3>
+        <div class="nearby-subcats">
+            <a href="/m/nearby/result/?category=景点&subcategory=5A景区" class="subcat-link">5A景区</a>
+            <a href="/m/nearby/result/?category=景点&subcategory=公园" class="subcat-link">公园</a>
+            <a href="/m/nearby/result/?category=超市" class="subcat-link">商场</a>
+            <a href="/m/nearby/result/?category=超市" class="subcat-link">超市</a>
+        </div>
+
+        <h3 class="nearby-section-title">娱乐休闲</h3>
+        <div class="nearby-subcats">
+            <a href="/m/nearby/result/?category=网吧" class="subcat-link">网吧</a>
+            <a href="/m/nearby/result/?category=美食" class="subcat-link">洗浴足疗</a>
+            <a href="/m/nearby/result/?category=景点" class="subcat-link">电影院</a>
+            <a href="/m/nearby/result/?category=景点" class="subcat-link">KTV</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('nearbySearch').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+        window.location.href = '/m/place/result/?word=' + encodeURIComponent(this.value.trim());
+    }
+});
+</script>
+{% endblock %}

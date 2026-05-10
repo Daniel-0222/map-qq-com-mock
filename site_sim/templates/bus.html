@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}公交查询 - 腾讯地图{% endblock %}
+{% block body %}
+<div class="bus-page">
+    <div class="results-header">
+        <a href="/" class="back-link">‹</a>
+        <div class="search-input-wrap">
+            <input type="text" id="busSearch" class="search-input" placeholder="搜索公交/地铁线路">
+        </div>
+        <a href="/" class="cancel-link">取消</a>
+    </div>
+
+    <div id="busResults" class="results-list">
+        <div class="bus-hint">输入线路名称查询（如：1路、地铁1号线）</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('busSearch').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+        fetch('/api/bus/search?keyword=' + encodeURIComponent(this.value.trim()))
+            .then(r => r.json())
+            .then(data => {
+                const list = document.getElementById('busResults');
+                if (data.data && data.data.length > 0) {
+                    list.innerHTML = data.data.map(route =>
+                        '<a class="result-item" href="/m/bus/detail/?id=' + route.id + '">' +
+                        '<div class="result-info">' +
+                        '<div class="result-name">' + route.route_name + '</div>' +
+                        '<div class="result-addr">' + route.stops[0] + ' → ' + route.stops[route.stops.length-1] + '</div>' +
+                        '<div class="result-meta">' + route.first_time + '-' + route.last_time + ' | ' + route.price + '</div>' +
+                        '</div></a>'
+                    ).join('');
+                } else {
+                    list.innerHTML = '<div class="no-results">未找到相关线路</div>';
+                }
+            });
+    }
+});
+</script>
+{% endblock %}

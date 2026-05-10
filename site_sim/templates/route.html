@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}路线规划 - 腾讯地图{% endblock %}
+{% block body %}
+<div class="route-page">
+    <div class="route-modes">
+        <button class="mode-btn active" data-mode="transit" id="modeTransit">
+            <span class="mode-icon">🚌</span>
+        </button>
+        <button class="mode-btn" data-mode="driving" id="modeDriving">
+            <span class="mode-icon">🚗</span>
+        </button>
+        <button class="mode-btn" data-mode="walking" id="modeWalking">
+            <span class="mode-icon">🚶</span>
+        </button>
+        <a href="/" class="cancel-link" style="margin-left:auto">取消</a>
+    </div>
+
+    <div class="route-inputs">
+        <div class="route-input-row">
+            <span class="input-dot start-dot">◉</span>
+            <input type="text" id="startInput" class="route-input" placeholder="请输入出发地" value="{{ request.args.get('start', '') }}">
+        </div>
+        <div class="route-input-row">
+            <span class="input-dot end-dot">◉</span>
+            <input type="text" id="endInput" class="route-input" placeholder="请输入目的地" value="{{ request.args.get('end', '') }}">
+        </div>
+        <button class="swap-btn" id="swapBtn">⇅</button>
+    </div>
+
+    <div id="routeResults" class="route-results" style="display:none">
+    </div>
+
+    <div id="routePlaceholder" class="route-placeholder">
+        <p>输入出发地和目的地后搜索路线</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const startInput = document.getElementById('startInput');
+const endInput = document.getElementById('endInput');
+const swapBtn = document.getElementById('swapBtn');
+const modeButtons = document.querySelectorAll('.mode-btn');
+let currentMode = 'transit';
+
+modeButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+        modeButtons.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentMode = this.dataset.mode;
+        searchRoute();
+    });
+});
+
+swapBtn.addEventListener('click', function() {
+    const tmp = startInput.value;
+    startInput.value = endInput.value;
+    endInput.value = tmp;
+    searchRoute();
+});
+
+function searchRoute() {
+    const start = startInput.value.trim();
+    const end = endInput.value.trim();
+    if (!start || !end) return;
+
+    const results = document.getElementById('routeResults');
+    const placeholder = document.getElementById('routePlaceholder');
+
+    fetch('/api/route?start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end) + '&mode=' + currentMode)
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 0 && data.data) {
+                placeholder.style.display = 'none';
+                results.style.display = 'block';
+                const plan = data.data.plan;
+                let html = '<div class="route-result-card">';
+                html += '<div class="route-from-to">' + data.data.from + ' → ' + data.data.to + '</div>';
+
+                if (currentMode === 'transit' && plan.lines) {
+                    html += '<div class="route-duration">约' + plan.duration + ' · 步行' + plan.walking_distance + '</div>';
+                    html += '<div class="route-lines">';
+                    plan.lines.forEach(line => {
+                        html += '<div class="route-line-item">';
+                        html += '<span class="line-badge">' + line.name + '</span>';
+                        html += '<span class="line-detail">' + line.board_stop + ' → ' + line.alight_stop + ' (' + line.stops_count + '站)</span>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                } else if (currentMode === 'driving') {
+                    html += '<div class="route-duration">约' + plan.duration + ' · ' + plan.distance + '</div>';
+                    html += '<div class="route-desc">' + (plan.route_description || '') + '</div>';
+                } else if (currentMode === 'walking') {
+                    html += '<div class="route-duration">约' + plan.duration + ' · ' + plan.distance + '</div>';
+                }
+
+                html += '</div>';
+                results.innerHTML = html;
+            }
+        })
+        .catch(() => {
+            document.getElementById('routeResults').innerHTML = '<div class="no-results">未找到合适的路线</div>';
+            document.getElementById('routeResults').style.display = 'block';
+            placeholder.style.display = 'none';
+        });
+}
+
+startInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { endInput.focus(); }
+});
+endInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { searchRoute(); }
+});
+
+// Auto-search if pre-filled
+if (startInput.value && endInput.value) searchRoute();
+</script>
+{% endblock %}

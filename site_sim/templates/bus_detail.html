@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ route.route_name }} - 腾讯地图{% endblock %}
+{% block body %}
+<div class="bus-detail-page">
+    <div class="results-header">
+        <a href="/m/bus/" class="back-link">‹</a>
+        <span class="results-title">{{ route.route_name }}</span>
+        <a href="/" class="cancel-link">取消</a>
+    </div>
+
+    <div class="bus-info">
+        <div class="bus-meta">
+            <span class="bus-type-badge">{{ route.type }}</span>
+            <span class="bus-time">{{ route.first_time }} - {{ route.last_time }}</span>
+            <span class="bus-price">{{ route.price }}</span>
+        </div>
+        <div class="bus-direction">
+            <span>{{ route.stops[0] }}</span>
+            <span class="direction-arrow">→</span>
+            <span>{{ route.stops[-1] }}</span>
+        </div>
+    </div>
+
+    <div class="bus-stops-list">
+        <h3 class="stops-title">途经站点 ({{ route.stops|length }}站)</h3>
+        {% for stop in route.stops %}
+        <div class="stop-item">
+            <div class="stop-dot {% if loop.first %}first{% elif loop.last %}last{% endif %}"></div>
+            <div class="stop-line {% if loop.last %}hidden{% endif %}"></div>
+            <span class="stop-name">{{ stop }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

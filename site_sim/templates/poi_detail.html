@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ poi.name }} - 腾讯地图{% endblock %}
+{% block body %}
+<div class="detail-page">
+    <div class="detail-hero">
+        <div class="hero-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:48px; color:white;">📍</span>
+        </div>
+    </div>
+
+    <div class="detail-basic">
+        <div class="detail-title-row">
+            <div>
+                <h1 class="detail-name">{{ poi.name }}</h1>
+                {% if poi.rating > 0 %}
+                <div class="detail-rating">
+                    {% for i in range(poi.rating|int) %}
+                    <span class="star filled">★</span>
+                    {% endfor %}
+                    {% for i in range(5 - poi.rating|int) %}
+                    <span class="star">★</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            <a href="/m/index/nav/?end={{ poi.name }}" class="go-here-btn">
+                <span class="go-icon">↗</span>
+                <span>去这里</span>
+            </a>
+        </div>
+
+        <div class="detail-info-list">
+            <div class="info-item">
+                <span class="info-icon">📍</span>
+                <span class="info-text">{{ poi.address }}</span>
+            </div>
+            {% if poi.phone %}
+            <div class="info-item">
+                <span class="info-icon">📞</span>
+                <a href="tel:{{ poi.phone }}" class="info-text info-link">{{ poi.phone }}</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-actions">
+            <button class="action-btn"><span>🔍</span></button>
+            <button class="action-btn"><span>📖</span></button>
+        </div>
+    </div>
+
+    {% if poi.description %}
+    <div class="detail-section">
+        <h2 class="section-title">景点介绍</h2>
+        <p class="section-content">{{ poi.description }}</p>
+    </div>
+    {% endif %}
+
+    {% if poi.opening_hours %}
+    <div class="detail-section">
+        <h2 class="section-title">开放时间</h2>
+        <p class="section-content">{{ poi.opening_hours }}</p>
+    </div>
+    {% endif %}
+
+    {% if reviews %}
+    <div class="detail-section">
+        <div class="section-header">
+            <h2 class="section-title">评论</h2>
+            <span class="section-more">›</span>
+        </div>
+
+        {% if poi.tags %}
+        <div class="review-tags">
+            {% for tag in poi.tags %}
+            <span class="review-tag">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="reviews-list">
+            {% for review in reviews[:5] %}
+            <div class="review-item">
+                <div class="review-header">
+                    <span class="review-user">{{ review.username }}</span>
+                    <span class="review-date">{{ review.date }}</span>
+                </div>
+                <div class="review-rating">
+                    {% for i in range(review.rating) %}
+                    <span class="star filled small">★</span>
+                    {% endfor %}
+                </div>
+                <p class="review-content">{{ review.content }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ keyword }} - 搜索结果 - 腾讯地图{% endblock %}
+{% block body %}
+<div class="results-page">
+    <div class="results-header">
+        <a href="/m/place/search/" class="back-link">地图</a>
+        <div class="search-input-wrap">
+            <input type="text" id="searchInput" class="search-input" value="{{ keyword }}">
+        </div>
+        <a href="/" class="cancel-link">取消</a>
+    </div>
+
+    <div id="resultsList" class="results-list">
+        <div class="loading-text">搜索中...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const keyword = "{{ keyword }}";
+const city = "{{ city }}";
+
+function loadResults() {
+    fetch('/api/search?keyword=' + encodeURIComponent(keyword) + '&city=' + encodeURIComponent(city))
+        .then(r => r.json())
+        .then(data => {
+            const list = document.getElementById('resultsList');
+            if (data.data && data.data.length > 0) {
+                list.innerHTML = data.data.map((poi, idx) =>
+                    '<a class="result-item" href="/m/detail/poi/?poid=' + poi.id + '">' +
+                    '<div class="result-index">' + (idx + 1) + '</div>' +
+                    '<div class="result-info">' +
+                    '<div class="result-name">' + poi.name + '</div>' +
+                    '<div class="result-addr">' + poi.address + '</div>' +
+                    '</div>' +
+                    '<div class="result-route">' +
+                    '<div class="route-icon">🔀</div>' +
+                    '<div class="result-distance">' + (poi.distance || '') + '</div>' +
+                    '</div></a>'
+                ).join('');
+            } else {
+                list.innerHTML = '<div class="no-results">未找到相关结果</div>';
+            }
+        })
+        .catch(() => {
+            document.getElementById('resultsList').innerHTML = '<div class="no-results">搜索失败，请重试</div>';
+        });
+}
+
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+        window.location.href = '/m/place/result/?word=' + encodeURIComponent(this.value.trim());
+    }
+});
+
+loadResults();
+</script>
+{% endblock %}

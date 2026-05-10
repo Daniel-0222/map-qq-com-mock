@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}搜索 - 腾讯地图{% endblock %}
+{% block body %}
+<div class="search-page">
+    <div class="search-header">
+        <a href="/" class="back-link">地图</a>
+        <div class="search-input-wrap">
+            <input type="text" id="searchInput" class="search-input" placeholder="搜索地点、公交、城市" autofocus>
+            <button class="search-clear" id="clearBtn" style="display:none">✕</button>
+        </div>
+        <a href="/" class="cancel-link">取消</a>
+    </div>
+
+    <div class="search-categories">
+        <a href="/m/nearby/result/?category=美食" class="search-cat-item">
+            <div class="cat-icon" style="background:#FF6B6B">🍜</div>
+            <span>美食</span>
+        </a>
+        <a href="/m/nearby/result/?category=酒店" class="search-cat-item">
+            <div class="cat-icon" style="background:#FFB347">🏨</div>
+            <span>酒店</span>
+        </a>
+        <a href="/m/nearby/result/?category=公交站" class="search-cat-item">
+            <div class="cat-icon" style="background:#77DD77">🚌</div>
+            <span>公交</span>
+        </a>
+        <a href="/m/nearby/result/?category=更多" class="search-cat-item">
+            <div class="cat-icon" style="background:#CCC">⋯</div>
+            <span>更多</span>
+        </a>
+    </div>
+
+    <div id="suggestions" class="suggestions-list" style="display:none"></div>
+
+    <div class="search-map-bg">
+        <div class="map-bg">
+            <div class="map-label" style="top:15%;left:25%">福田红树林</div>
+            <div class="map-label" style="top:30%;left:55%">深圳北站</div>
+            <div class="map-label" style="top:50%;left:35%">福田区</div>
+            <div class="map-label" style="top:45%;left:65%">深圳站</div>
+            <div class="map-road road-h" style="top:40%;left:5%;width:90%"></div>
+            <div class="map-road road-v" style="top:5%;left:45%;height:90%"></div>
+            <div class="map-road road-h" style="top:60%;left:10%;width:80%"></div>
+            <div class="map-road road-v" style="top:15%;left:70%;height:60%"></div>
+            <div class="map-marker" style="top:48%;left:44%"></div>
+        </div>
+        <div class="map-controls">
+            <button class="map-btn zoom-in">+</button>
+            <button class="map-btn zoom-out">−</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const searchInput = document.getElementById('searchInput');
+const clearBtn = document.getElementById('clearBtn');
+const suggestionsEl = document.getElementById('suggestions');
+
+searchInput.addEventListener('input', function() {
+    const val = this.value.trim();
+    clearBtn.style.display = val ? 'block' : 'none';
+    if (val.length >= 1) {
+        fetch('/api/suggest?keyword=' + encodeURIComponent(val))
+            .then(r => r.json())
+            .then(data => {
+                if (data.data && data.data.length > 0) {
+                    suggestionsEl.innerHTML = data.data.map(s =>
+                        '<a class="suggestion-item" href="/m/place/result/?word=' + encodeURIComponent(s.name) + '&city=' + encodeURIComponent(s.city) + '">' +
+                        '<div class="suggestion-name">' + s.name + '</div>' +
+                        '<div class="suggestion-addr">' + s.address + '</div></a>'
+                    ).join('');
+                    suggestionsEl.style.display = 'block';
+                } else {
+                    suggestionsEl.style.display = 'none';
+                }
+            });
+    } else {
+        suggestionsEl.style.display = 'none';
+    }
+});
+
+searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+        window.location.href = '/m/place/result/?word=' + encodeURIComponent(this.value.trim());
+    }
+});
+
+clearBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    suggestionsEl.style.display = 'none';
+    searchInput.focus();
+});
+</script>
+{% endblock %}
